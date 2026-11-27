@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendrier de l'Avent — Kitoko Ladies • Décembre 2026</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts : Playfair Display & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F0E6',
+            creamLight: '#FBF8F3',
+            espresso: '#241216',
+            burgundy: '#3B151E',
+            burgundyHover: '#521E2B',
+            gold: '#C4963E',
+            goldDark: '#A87C28',
+            goldBorder: '#DFC79A',
+            ink: '#241518',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Styles généraux et prévention du débordement horizontal sur mobile */
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #F7F0E6;
+      color: #241518;
+      font-family: 'Montserrat', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(196, 150, 62, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(196, 150, 62, 0);
+      }
+    }
+
+    .wheel-halo {
+      animation: pulseGold 3s infinite;
+    }
+
+    /* Carte calendrier inspirée de la maquette */
+    .advent-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .advent-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(36, 18, 22, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-espresso selection:text-cream">
+
+  <!-- Notification Toast (remplace alert()) -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-md transition-all duration-300">
+    <div class="bg-espresso text-creamLight px-4 py-3.5 rounded-2xl shadow-xl border border-gold/60 flex items-center justify-between gap-3 text-xs sm:text-sm">
+      <span id="toast-message" class="font-medium leading-snug"></span>
+      <button type="button" onclick="hideToast()" class="min-w-[36px] min-h-[36px] flex items-center justify-center text-gold hover:text-white rounded-xl transition-colors" aria-label="Fermer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Conteneur Principal -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-7 pb-14 sm:pt-10 lg:pt-12 space-y-8 sm:space-y-10">
+
+    <!-- ========================================================= -->
+    <!-- 1. EN-TÊTE ÉDITORIAL (FIDÈLE À LA CAPTURE)                -->
+    <!-- ========================================================= -->
+    <header class="animate-fade-up space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+        <div>
+          <p class="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-gold uppercase mb-1.5">
+            KITOKO LADIES &bull; DÉCEMBRE 2026
+          </p>
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-[52px] font-normal text-espresso tracking-tight leading-none">
+            Calendrier de l'Avent
+          </h1>
+          <p class="text-xs sm:text-sm text-ink/70 mt-2.5">
+            24 jours de surprises beauté, coiffure et salon.
+          </p>
+        </div>
+
+        <p class="text-xs sm:text-[13px] text-ink/65 lg:text-right max-w-md">
+          Chaque jour, tourne la roue du jour et tente de remporter le cadeau Kitoko Ladies (1 gagnante par jour).
+        </p>
+      </div>
+
+      <!-- Bannière sombre horizontale -->
+      <div class="w-full bg-espresso text-creamLight rounded-xl py-3.5 px-4 text-center shadow-sm">
+        <p class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase">
+          24 JOURS &bull; 24 CADEAUX &bull; 24 GAGNANTES &bull; 1 EXPÉRIENCE KITOKO
+        </p>
+      </div>
+
+      <!-- Barre de statut / Mode Test Organisatrice -->
+      <div id="status-bar" class="bg-white/85 border border-goldBorder rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-gold shrink-0"></span>
+          <span id="status-text" class="font-medium text-espresso">
+            Chargement du calendrier de décembre 2026...
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            onclick="toggleSound()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-cream border border-goldBorder text-espresso font-medium hover:border-gold transition-colors flex items-center gap-1.5"
+          >
+            <span id="sound-icon">&#128266;</span>
+            <span id="sound-label">Son activé</span>
+          </button>
+
+          <button
+            type="button"
+            id="demo-toggle-btn"
+            onclick="toggleDemoPanel()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-espresso/5 border border-espresso/15 text-espresso font-semibold hover:bg-espresso hover:text-creamLight transition-colors"
+          >
+            Tester un jour (Aperçu)
+          </button>
+        </div>
+      </div>
+
+      <!-- Panneau sélecteur de jour pour tester avant ou pendant décembre -->
+      <div id="demo-panel" class="hidden bg-white border border-gold rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">Mode Aperçu / Test</p>
+            <p class="text-xs text-ink/75">
+              Sélectionne n'importe quelle case (1 à 24 décembre) pour tester la roue ou réinitialiser ton essai du jour :
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="resetCurrentDaySpin()"
+            class="min-h-[40px] px-3.5 py-2 rounded-xl bg-cream border border-goldBorder text-espresso text-xs font-semibold hover:border-espresso transition-colors"
+          >
+            Rejouer ce jour
+          </button>
+        </div>
+        <div id="demo-days-grid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 pt-1"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 2. SECTION INTERACTIVE : LA ROUE DU JOUR & RÉSULTAT       -->
+    <!-- ========================================================= -->
+    <section id="wheel-section" class="bg-white border border-goldBorder rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm animate-fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+        <!-- Colonne Roue Canvas -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center">
+          <div class="relative w-full max-w-[330px] sm:max-w-[390px] aspect-square flex items-center justify-center">
+            <!-- Pointeur doré en haut -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none">
+              <svg class="w-9 h-10 sm:w-10 sm:h-11" viewBox="0 0 40 46" fill="none">
+                <path d="M20 45L3 14C1.2 10.6 3.6 6 7.5 6H32.5C36.4 6 38.8 10.6 37 14L20 45Z" fill="#241216" stroke="#C4963E" stroke-width="2.5"/>
+                <circle cx="20" cy="14" r="4" fill="#C4963E"/>
+              </svg>
+            </div>
+
+            <!-- Cercle extérieur décoratif -->
+            <div class="w-full h-full rounded-full p-2 sm:p-2.5 bg-gradient-to-b from-gold via-goldBorder to-goldDark shadow-lg wheel-halo">
+              <div class="w-full h-full rounded-full bg-espresso p-1.5 flex items-center justify-center relative">
+                <canvas id="wheel-canvas" class="w-full h-full rounded-full block"></canvas>
+
+                <!-- Moyeu central de la roue -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-espresso border-2 border-gold shadow-md flex flex-col items-center justify-center text-center px-1">
+                    <span class="font-serif text-[10px] sm:text-xs font-bold tracking-widest text-gold uppercase leading-tight">
+                      KITOKO
+                    </span>
+                    <span class="text-[8px] sm:text-[9px] tracking-[0.18em] text-creamLight/80 uppercase">
+                      LADIES
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-ink/55 text-center mt-4">
+            1 lancer par jour et par personne &bull; Tirage instantané
+          </p>
+        </div>
+
+        <!-- Colonne Détail du Jour, Bouton Lancer & Résultat -->
+        <div class="lg:col-span-6 space-y-5">
+          <!-- Carte du cadeau en jeu aujourd'hui -->
+          <div id="active-day-card" class="rounded-2xl border border-goldBorder bg-creamLight p-5 sm:p-6 transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="active-day-badge" class="text-xs font-bold tracking-[0.18em] text-gold uppercase">
+                1 DÉCEMBRE 2026
+              </span>
+              <span id="active-day-tag" class="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold/15 text-goldDark">
+                Cadeau du jour
+              </span>
+            </div>
+
+            <h2 id="active-prize-title" class="font-serif text-2xl sm:text-3xl font-bold text-espresso leading-snug">
+              -10 %
+            </h2>
+            <p id="active-prize-sub" class="text-xs sm:text-sm text-ink/70 mt-1">
+              sur une prestation &bull; À gagner aujourd'hui
+            </p>
+          </div>
+
+          <!-- ÉTAT 1 : PRÊT À TOURNER -->
+          <div id="state-ready" class="space-y-4">
+            <p class="text-xs sm:text-sm text-ink/80 leading-relaxed">
+              Tente ta chance sur la roue du jour ! Si la roue s'arrête sur le <strong class="text-espresso">Cadeau du Jour</strong>, tu pourras valider ton gain (réservé à la 1<sup>re</sup> gagnante conforme du jour).
+            </p>
+
+            <button
+              type="button"
+              id="spin-btn"
+              onclick="spinWheel()"
+              class="w-full min-h-[54px] px-6 py-4 rounded-2xl bg-espresso text-creamLight font-serif text-base sm:text-lg font-semibold tracking-[0.14em] uppercase shadow-md hover:bg-burgundyHover active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3"
+            >
+              <span class="text-gold">&#10022;</span>
+              <span id="spin-btn-text">TOURNER LA ROUE DU JOUR</span>
+              <span class="text-gold">&#10022;</span>
+            </button>
+          </div>
+
+          <!-- ÉTAT 2 : PERDU AUJOURD'HUI -->
+          <div id="state-lost" class="hidden rounded-2xl border border-espresso/15 bg-cream p-5 sm:p-6 space-y-3 animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-espresso/10 text-espresso text-[11px] font-semibold uppercase tracking-wider">
+              Pas de chance aujourd'hui
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-espresso">
+              Perdu pour cette case...
+            </h3>
+            <p class="text-xs sm:text-sm text-ink/80 leading-relaxed">
+              La roue ne s'est pas arrêtée sur le cadeau du jour, mais il reste encore d'autres surprises beauté jusqu'au <strong>24 décembre</strong> ! Reviens demain pour ouvrir la prochaine case.
+            </p>
+            <div class="pt-1 flex flex-wrap gap-2 text-xs font-medium text-espresso">
+              <span class="bg-white border border-goldBorder px-3 py-1.5 rounded-xl">Instagram : @kitokoladies</span>
+              <span class="bg-white border border-goldBorder px-3 py-1.5 rounded-xl">TikTok : @kitokoladies</span>
+            </div>
+          </div>
+
+          <!-- ÉTAT 3 : GAGNÉ -> FORMULAIRE DE VALIDATION (MÊMES CONDITIONS & INFOS QUE L'ATELIER) -->
+          <div id="state-won" class="hidden space-y-5 animate-fade-up">
+            <div class="rounded-2xl bg-espresso text-creamLight p-5 border border-gold/60">
+              <span class="inline-block text-[10px] font-bold tracking-[0.22em] text-gold uppercase mb-1">
+                &#10022; FÉLICITATIONS &#10022;
+              </span>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-white">
+                Tu as débloqué le cadeau du jour !
+              </h3>
+              <p class="text-xs sm:text-sm text-creamLight/85 mt-1.5 leading-relaxed">
+                Remplis immédiatement ce formulaire et valide les <strong>4 conditions obligatoires</strong> pour enregistrer ton horodatage gagnant auprès de <strong>Kitoko Ladies</strong>.
+              </p>
+            </div>
+
+            <!-- Formulaire identique à l'atelier -> kitoko.ladies@gmail.com -->
+            <form id="winner-form" action="https://formsubmit.co/kitoko.ladies@gmail.com" method="POST" class="space-y-4" novalidate>
+              <!-- Champs cachés pour FormSubmit (fallback POST direct si besoin) -->
+              <input type="hidden" name="_subject" id="fs-subject" value="Gagnante Calendrier de l'Avent Kitoko Ladies" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_next" id="fs-next" value="" />
+              <input type="hidden" name="Reference_Pass" id="fs-ref" value="" />
+              <input type="hidden" name="Case_et_Cadeau" id="fs-prize" value="" />
+              <input type="hidden" name="Horodatage_Exact" id="fs-time" value="" />
+
+              <!-- Les 4 Conditions Obligatoires -->
+              <div class="bg-creamLight border border-goldBorder rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold tracking-[0.16em] text-goldDark uppercase">
+                    4 Conditions obligatoires *
+                  </span>
+                  <span id="cond-counter" class="text-[11px] font-semibold text-espresso bg-white px-2.5 py-0.5 rounded-full border border-goldBorder">
+                    0 / 4
+                  </span>
+                </div>
+
+                <label class="cond-card min-h-[48px] flex items-center gap-3 p-3 rounded-xl border border-goldBorder/80 bg-white cursor-pointer transition-colors select-none">
+                  <input type="checkbox" class="cond-checkbox peer sr-only" required />
+                  <span class="w-5 h-5 rounded-md border-2 border-espresso/40 bg-creamLight flex items-center justify-center shrink-0 peer-checked:bg-espresso peer-checked:border-espresso">
+                    <svg class="w-3.5 h-3.5 text-gold opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="text-xs text-ink font-medium leading-snug">
+                    Je suis abonnée au compte <strong>Instagram</strong> de Kitoko Ladies
+                  </span>
+                </label>
+
+                <label class="cond-card min-h-[48px] flex items-center gap-3 p-3 rounded-xl border border-goldBorder/80 bg-white cursor-pointer transition-colors select-none">
+                  <input type="checkbox" class="cond-checkbox peer sr-only" required />
+                  <span class="w-5 h-5 rounded-md border-2 border-espresso/40 bg-creamLight flex items-center justify-center shrink-0 peer-checked:bg-espresso peer-checked:border-espresso">
+                    <svg class="w-3.5 h-3.5 text-gold opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="text-xs text-ink font-medium leading-snug">
+                    Je suis abonnée au compte <strong>TikTok</strong> de Kitoko Ladies
+                  </span>
+                </label>
+
+                <label class="cond-card min-h-[48px] flex items-center gap-3 p-3 rounded-xl border border-goldBorder/80 bg-white cursor-pointer transition-colors select-none">
+                  <input type="checkbox" class="cond-checkbox peer sr-only" required />
+                  <span class="w-5 h-5 rounded-md border-2 border-espresso/40 bg-creamLight flex items-center justify-center shrink-0 peer-checked:bg-espresso peer-checked:border-espresso">
+                    <svg class="w-3.5 h-3.5 text-gold opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="text-xs text-ink font-medium leading-snug">
+                    J'ai <strong>tagué 3 amies</strong> en commentaire sous le post du Calendrier de l'Avent
+                  </span>
+                </label>
+
+                <label class="cond-card min-h-[48px] flex items-center gap-3 p-3 rounded-xl border border-goldBorder/80 bg-white cursor-pointer transition-colors select-none">
+                  <input type="checkbox" class="cond-checkbox peer sr-only" required />
+                  <span class="w-5 h-5 rounded-md border-2 border-espresso/40 bg-creamLight flex items-center justify-center shrink-0 peer-checked:bg-espresso peer-checked:border-espresso">
+                    <svg class="w-3.5 h-3.5 text-gold opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="text-xs text-ink font-medium leading-snug">
+                    J'ai <strong>reposté l'affiche en story</strong> en identifiant Kitoko Ladies
+                  </span>
+                </label>
+              </div>
+
+              <!-- Coordonnées identiques à l'atelier -->
+              <div>
+                <label for="fullName" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
+                  Nom et Prénom <span class="text-gold">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="fullName"
+                  name="Nom_et_Prenom"
+                  required
+                  autocomplete="name"
+                  placeholder="Ex. Inès Diallo"
+                  class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="phone" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
+                    Téléphone (WhatsApp / SMS) <span class="text-gold">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="Telephone_WhatsApp"
+                    required
+                    autocomplete="tel"
+                    placeholder="06 12 34 56 78"
+                    class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label for="email" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
+                    Adresse E-mail <span class="text-gold">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="Email"
+                    required
+                    autocomplete="email"
+                    placeholder="ines@email.com"
+                    class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="instagram" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
+                    Pseudo Instagram <span class="text-gold">*</span>
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso/50 text-base pointer-events-none">@</span>
+                    <input
+                      type="text"
+                      id="instagram"
+                      name="Pseudo_Instagram"
+                      required
+                      autocapitalize="none"
+                      placeholder="ton.compte"
+                      class="w-full min-h-[48px] pl-8 pr-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="tiktok" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
+                    Pseudo TikTok <span class="text-gold">*</span>
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso/50 text-base pointer-events-none">@</span>
+                    <input
+                      type="text"
+                      id="tiktok"
+                      name="Pseudo_TikTok"
+                      required
+                      autocapitalize="none"
+                      placeholder="ton.tiktok"
+                      class="w-full min-h-[48px] pl-8 pr-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                id="claim-btn"
+                disabled
+                class="w-full min-h-[54px] px-6 py-4 rounded-2xl bg-espresso text-creamLight font-serif text-base font-semibold tracking-[0.14em] uppercase shadow-md hover:bg-burgundyHover disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2.5"
+              >
+                <svg id="claim-spinner" class="hidden w-5 h-5 animate-spin text-gold" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span id="claim-btn-text">VALIDER MON GAIN</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- ÉTAT 4 : PASS GAGNANTE ENREGISTRÉ -->
+          <div id="state-pass" class="hidden rounded-2xl border-2 border-gold bg-creamLight p-5 sm:p-6 space-y-4 animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-goldBorder pb-3">
+              <div>
+                <span class="block text-[10px] font-bold tracking-[0.2em] text-goldDark uppercase">
+                  PASS GAGNANTE KITOKO LADIES
+                </span>
+                <h3 id="pass-ref-display" class="font-serif text-lg sm:text-xl font-bold text-espresso">
+                  KTK-AVENT-0000
+                </h3>
+              </div>
+              <span class="text-[11px] font-semibold bg-espresso text-gold px-3 py-1 rounded-full">
+                Enregistré
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-white p-3 rounded-xl border border-goldBorder/60">
+                <span class="block text-ink/50 uppercase text-[10px]">Participante</span>
+                <strong id="pass-name-display" class="text-espresso text-sm">—</strong>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-goldBorder/60">
+                <span class="block text-ink/50 uppercase text-[10px]">Cadeau du jour</span>
+                <strong id="pass-prize-display" class="text-espresso text-sm">—</strong>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-goldBorder/60">
+                <span class="block text-ink/50 uppercase text-[10px]">Réseaux vérifiés</span>
+                <strong id="pass-socials-display" class="text-espresso">—</strong>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-goldBorder/60">
+                <span class="block text-ink/50 uppercase text-[10px]">Horodatage exact</span>
+                <strong id="pass-time-display" class="text-espresso">—</strong>
+              </div>
+            </div>
+
+            <p class="text-xs text-ink/80 leading-relaxed">
+              Ta demande a été transmise à <strong>Kitoko Ladies</strong>. Si tu es la première gagnante conforme de cette case du jour (après vérification des abonnements IG/TikTok, des 3 tags et du repost en story), tu recevras ton bon cadeau par message !
+            </p>
+
+            <button
+              type="button"
+              onclick="copyWinnerPass()"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-espresso text-creamLight font-serif text-xs sm:text-sm font-semibold tracking-wider uppercase hover:bg-burgundyHover transition-colors"
+            >
+              Copier mon récapitulatif gagnante
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. GRILLE DES 24 CASES DU CALENDRIER (CAPTURE EXACT)      -->
+    <!-- ========================================================= -->
+    <section aria-label="Les 24 cases du Calendrier de l'Avent" class="space-y-4 animate-fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-serif text-xl sm:text-2xl text-espresso">
+          Les 24 cases de Décembre 2026
+        </h2>
+        <span class="text-xs text-ink/65">
+          1 cadeau exclusif par jour &bull; 24 gagnantes au total
+        </span>
+      </div>
+
+      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-3.5">
+        <!-- Généré dynamiquement en JavaScript avec les 24 lots exacts -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page fidèle à la capture -->
+  <footer class="w-full border-t border-goldBorder/70 py-6 px-4 text-center">
+    <p class="font-serif italic text-xs sm:text-sm text-ink/75">
+      Kitoko Ladies &bull; La beauté se partage.
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SCRIPT : 24 LOTS, ROUE CANVAS, AUDIO & ENVOI EMAIL        -->
+  <!-- ========================================================= -->
+  <script>
+    const DESTINATION_EMAIL = "kitoko.ladies@gmail.com";
+    const STORAGE_PREFIX = "kitoko_avent_2026_day_";
+
+    // Les 24 lots exacts issus de la capture d'écran (vip: true pour les 4 cases sombres 6, 12, 18, 24)
+    const ADVENT_DAYS = [
+      { day: 1, dateLabel: "1 DÉC.", title: "-10 %", sub: "sur une prestation", vip: false },
+      { day: 2, dateLabel: "2 DÉC.", title: "Soin hydratant", sub: "offert au salon", vip: false },
+      { day: 3, dateLabel: "3 DÉC.", title: "Cadeaux surprise", sub: "pour cheveux", vip: false },
+      { day: 4, dateLabel: "4 DÉC.", title: "-15 %", sub: "sur une perruque", vip: false },
+      { day: 5, dateLabel: "5 DÉC.", title: "Diagnostic capillaire à l'achat d'une presta", sub: "personnalisé", vip: false },
+      { day: 6, dateLabel: "6 DÉC.", title: "Bon d'achat 20 €", sub: "valable au salon", vip: true },
+      { day: 7, dateLabel: "7 DÉC.", title: "Soin profond", sub: "offert au salon", vip: false },
+      { day: 8, dateLabel: "8 DÉC.", title: "-20 %", sub: "sur les mèches", vip: false },
+      { day: 9, dateLabel: "9 DÉC.", title: "Bon brushing", sub: "offert au salon", vip: false },
+      { day: 10, dateLabel: "10 DÉC.", title: "Accessoire Kitoko ( parfum )", sub: "à gagner", vip: false },
+      { day: 11, dateLabel: "11 DÉC.", title: "-10 %", sub: "sur un soin", vip: false },
+      { day: 12, dateLabel: "12 DÉC.", title: "Bon d'achat 30 €", sub: "valable au salon", vip: true },
+      { day: 13, dateLabel: "13 DÉC.", title: "Maquillage offert", sub: "personnalisé", vip: false },
+      { day: 14, dateLabel: "14 DÉC.", title: "-15 %", sub: "sur une prestation ou perruque", vip: false },
+      { day: 15, dateLabel: "15 DÉC.", title: "Kit entretien Essentiel", sub: "pour perruque", vip: false },
+      { day: 16, dateLabel: "16 DÉC.", title: "Coupe offerte", sub: "offert au salon", vip: false },
+      { day: 17, dateLabel: "17 DÉC.", title: "-20 %", sub: "sur une wig", vip: false },
+      { day: 18, dateLabel: "18 DÉC.", title: "Bon pour un brushing", sub: "offert au salon", vip: true },
+      { day: 19, dateLabel: "19 DÉC.", title: "10 € offerts", sub: "sur une pose", vip: false },
+      { day: 20, dateLabel: "20 DÉC.", title: "Bon d'achat 40 €", sub: "valable au salon", vip: false },
+      { day: 21, dateLabel: "21 DÉC.", title: "Soin nourrissant", sub: "offert au salon", vip: false },
+      { day: 22, dateLabel: "22 DÉC.", title: "Accessoire Kitoko ( parfum ou essentiel )", sub: "édition spéciale", vip: false },
+      { day: 23, dateLabel: "23 DÉC.", title: "-25 %", sub: "sur une prestation", vip: false },
+      { day: 24, dateLabel: "24 DÉC.", title: "Perruque Offerte", sub: "pour finir en beauté", vip: true }
+    ];
+
+    // État global
+    let realDecemberDay = null; // 1..24 si nous sommes entre le 1 et le 24 décembre 2026
+    let selectedDay = 1;
+    let demoMode = false;
+    let currentRotation = 0;
+    let isSpinning = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // ---------------------------------------------------------
+    // 1. INITIALISATION DE LA DATE & DU CALENDRIER
+    // ---------------------------------------------------------
+    function detectDecemberDay() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth(); // 11 = Décembre
+      const date = now.getDate();
+
+      if (year === 2026 && month === 11 && date >= 1 && date <= 24) {
+        realDecemberDay = date;
+        selectedDay = date;
+      } else {
+        realDecemberDay = null;
+        selectedDay = 1;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      detectDecemberDay();
+      buildDemoSelector();
+      updateStatusBanner();
+      selectDay(selectedDay);
+      renderCalendarGrid();
+      initCheckboxes();
+
+      // Redimensionnement propre du canvas de la roue
+      window.addEventListener("resize", () => {
+        drawWheel(currentRotation);
+      });
+    });
+
+    function updateStatusBanner() {
+      const statusText = document.getElementById("status-text");
+      const statusDot = document.getElementById("status-dot");
+
+      if (demoMode) {
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-burgundy shrink-0";
+        statusText.innerHTML = `Mode Aperçu actif — Tu testes actuellement la <strong>Case N°${selectedDay} (${selectedDay} Décembre)</strong>.`;
+      } else if (realDecemberDay !== null) {
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0";
+        statusText.innerHTML = `Aujourd'hui : <strong>${realDecemberDay} Décembre 2026</strong> — La case N°${realDecemberDay} est ouverte !`;
+      } else {
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-gold shrink-0";
+        statusText.innerHTML = `Ouverture officielle du <strong>1er au 24 Décembre 2026</strong> (clique sur « Tester un jour » pour essayer la roue dès maintenant).`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. MODE APERÇU / TEST ORGANISATRICE
+    // ---------------------------------------------------------
+    function buildDemoSelector() {
+      const grid = document.getElementById("demo-days-grid");
+      grid.innerHTML = "";
+      ADVENT_DAYS.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.day;
+        btn.dataset.day = item.day;
+        btn.className = "demo-day-btn min-h-[38px] rounded-lg border border-goldBorder bg-creamLight text-xs font-semibold text-espresso hover:bg-espresso hover:text-creamLight transition-colors";
+        btn.onclick = () => {
+          demoMode = true;
+          selectDay(item.day);
+          updateStatusBanner();
+          renderCalendarGrid();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    window.toggleDemoPanel = function () {
+      const panel = document.getElementById("demo-panel");
+      const isHidden = panel.classList.contains("hidden");
+      if (isHidden) {
+        panel.classList.remove("hidden");
+        demoMode = true;
+        updateStatusBanner();
+        selectDay(selectedDay);
+        renderCalendarGrid();
+      } else {
+        panel.classList.add("hidden");
+      }
+    };
+
+    window.resetCurrentDaySpin = function () {
+      try {
+        localStorage.removeItem(STORAGE_PREFIX + selectedDay);
+      } catch (e) {}
+      selectDay(selectedDay);
+      renderCalendarGrid();
+      showToast(`La case N°${selectedDay} a été réinitialisée pour ton test.`);
+    };
+
+    // ---------------------------------------------------------
+    // 3. SÉLECTION D'UN JOUR & MISE À JOUR DES ÉTATS
+    // ---------------------------------------------------------
+    function selectDay(dayNum) {
+      if (isSpinning) return;
+      selectedDay = dayNum;
+      const item = ADVENT_DAYS.find((d) => d.day === dayNum) || ADVENT_DAYS[0];
+
+      // Mise à jour de la carte du cadeau du jour
+      const activeCard = document.getElementById("active-day-card");
+      const activeBadge = document.getElementById("active-day-badge");
+      const activeTag = document.getElementById("active-day-tag");
+      const activeTitle = document.getElementById("active-prize-title");
+      const activeSub = document.getElementById("active-prize-sub");
+
+      activeBadge.textContent = `CASE N°${item.day} • ${item.dateLabel} 2026`;
+      activeTitle.textContent = item.title;
+      activeSub.textContent = `${item.sub} • À gagner aujourd'hui`;
+
+      if (item.vip) {
+        activeCard.className = "rounded-2xl border border-gold bg-espresso text-creamLight p-5 sm:p-6 transition-colors";
+        activeTitle.className = "font-serif text-2xl sm:text-3xl font-bold text-white leading-snug";
+        activeSub.className = "text-xs sm:text-sm text-creamLight/80 mt-1";
+        activeTag.textContent = "Case Prestige";
+        activeTag.className = "text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold text-espresso";
+      } else {
+        activeCard.className = "rounded-2xl border border-goldBorder bg-creamLight text-espresso p-5 sm:p-6 transition-colors";
+        activeTitle.className = "font-serif text-2xl sm:text-3xl font-bold text-espresso leading-snug";
+        activeSub.className = "text-xs sm:text-sm text-ink/70 mt-1";
+        activeTag.textContent = "Cadeau du jour";
+        activeTag.className = "text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold/15 text-goldDark";
+      }
+
+      // Mise à jour des boutons de démo
+      document.querySelectorAll(".demo-day-btn").forEach((b) => {
+        if (Number(b.dataset.day) === dayNum) {
+          b.classList.add("bg-espresso", "text-creamLight");
+          b.classList.remove("bg-creamLight", "text-espresso");
+        } else {
+          b.classList.remove("bg-espresso", "text-creamLight");
+          b.classList.add("bg-creamLight", "text-espresso");
+        }
+      });
+
+      // Redessiner la roue avec le cadeau de ce jour
+      drawWheel(currentRotation);
+
+      // Vérifier si ce jour a déjà été joué sur cet appareil
+      let savedRecord = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + dayNum);
+        if (raw) savedRecord = JSON.parse(raw);
+      } catch (e) {}
+
+      const stateReady = document.getElementById("state-ready");
+      const stateLost = document.getElementById("state-lost");
+      const stateWon = document.getElementById("state-won");
+      const statePass = document.getElementById("state-pass");
+      const spinBtn = document.getElementById("spin-btn");
+      const spinBtnText = document.getElementById("spin-btn-text");
+
+      stateReady.classList.add("hidden");
+      stateLost.classList.add("hidden");
+      stateWon.classList.add("hidden");
+      statePass.classList.add("hidden");
+
+      if (savedRecord) {
+        if (savedRecord.status === "lost") {
+          stateLost.classList.remove("hidden");
+        } else if (savedRecord.status === "claimed" && savedRecord.pass) {
+          renderWinnerPass(savedRecord.pass);
+          statePass.classList.remove("hidden");
+        } else if (savedRecord.status === "won") {
+          stateWon.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // Si pas encore joué, vérifier si le jour est jouable (jour J en décembre ou mode aperçu)
+      const isPlayable = demoMode || (realDecemberDay !== null && dayNum === realDecemberDay);
+      stateReady.classList.remove("hidden");
+
+      if (isPlayable) {
+        spinBtn.disabled = false;
+        spinBtnText.textContent = `TOURNER LA ROUE (${item.dateLabel})`;
+      } else {
+        spinBtn.disabled = true;
+        if (realDecemberDay !== null && dayNum < realDecemberDay) {
+          spinBtnText.textContent = "CASE TERMINÉE";
+        } else {
+          spinBtnText.textContent = `DISPONIBLE LE ${item.dateLabel}`;
+        }
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. DESSIN & ANIMATION DE LA ROUE SUR CANVAS
+    // ---------------------------------------------------------
+    function getWheelSegments() {
+      const item = ADVENT_DAYS.find((d) => d.day === selectedDay) || ADVENT_DAYS[0];
+      // Raccourcir légèrement le libellé sur la roue pour une lisibilité parfaite
+      let shortPrize = item.title;
+      if (shortPrize.length > 22) {
+        shortPrize = shortPrize.slice(0, 20).trim() + "…";
+      }
+
+      // 8 quartiers alternés : 4 gagnants (Cadeau du jour) et 4 perdants (Perdu)
+      return [
+        { label: "GAGNÉ", sub: shortPrize, win: true, bg: "#241216", text: "#F7F0E6", accent: "#C4963E" },
+        { label: "PERDU", sub: "Retente demain", win: false, bg: "#FBF8F3", text: "#241216", accent: "#8C7B75" },
+        { label: "GAGNÉ", sub: shortPrize, win: true, bg: "#C4963E", text: "#241216", accent: "#241216" },
+        { label: "PERDU", sub: "Pas aujourd'hui", win: false, bg: "#EFE4D4", text: "#241216", accent: "#8C7B75" },
+        { label: "GAGNÉ", sub: shortPrize, win: true, bg: "#3B151E", text: "#F7F0E6", accent: "#C4963E" },
+        { label: "PERDU", sub: "Retente demain", win: false, bg: "#FBF8F3", text: "#241216", accent: "#8C7B75" },
+        { label: "GAGNÉ", sub: shortPrize, win: true, bg: "#C4963E", text: "#241216", accent: "#241216" },
+        { label: "PERDU", sub: "Pas aujourd'hui", win: false, bg: "#EFE4D4", text: "#241216", accent: "#8C7B75" }
+      ];
+    }
+
+    function drawWheel(rotationRad) {
+      const canvas = document.getElementById("wheel-canvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(240, Math.floor(rect.width || 340));
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 2;
+      const segments = getWheelSegments();
+      const arc = (2 * Math.PI) / segments.length;
+
+      ctx.clearRect(0, 0, size, size);
+
+      segments.forEach((seg, i) => {
+        const startAngle = rotationRad + i * arc;
+        const endAngle = startAngle + arc;
+
+        // Tranche
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = seg.bg;
+        ctx.fill();
+
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#DFC79A";
+        ctx.stroke();
+
+        // Texte radial
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+
+        // Titre GAGNÉ / PERDU
+        ctx.fillStyle = seg.text;
+        ctx.font = `700 ${Math.max(11, Math.round(size * 0.036))}px "Playfair Display", Georgia, serif`;
+        ctx.fillText(seg.label, radius - size * 0.06, -3);
+
+        // Sous-titre du lot
+        ctx.fillStyle = seg.accent;
+        ctx.font = `500 ${Math.max(8, Math.round(size * 0.024))}px "Montserrat", sans-serif`;
+        ctx.fillText(seg.sub, radius - size * 0.06, size * 0.032);
+
+        ctx.restore();
+      });
+    }
+
+    // Notes cristallines hautes fréquences pour l'effet "paillettes"
+    const SPARKLE_NOTES = [1760, 1975.53, 2093.0, 2349.32, 2637.02, 3135.96, 3520.0];
+    let sparkleStep = 0;
+
+    // Son scintillant façon "paillettes" via Web Audio API (aucune URL externe)
+    function playTickSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const baseFreq = SPARKLE_NOTES[sparkleStep % SPARKLE_NOTES.length];
+        sparkleStep++;
+
+        // Oscillateur principal cristallin
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.03, now + 0.11);
+
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(0.045, now + 0.01);
+        gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+
+        // Harmonique aiguë pour le scintillement
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
+        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.54, now + 0.09);
+
+        gain2.gain.setValueAtTime(0.001, now);
+        gain2.gain.linearRampToValueAtTime(0.022, now + 0.008);
+        gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.1);
+
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc1.stop(now + 0.14);
+        osc2.start(now);
+        osc2.stop(now + 0.11);
+      } catch (e) {}
+    }
+
+    // Cascade de paillettes magiques en cas de gain
+    function playWinSparkleSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const cascade = [1567.98, 1975.53, 2349.32, 2637.02, 3135.96, 3520.0, 3951.07, 4698.63];
+        cascade.forEach((freq, idx) => {
+          const start = audioCtx.currentTime + idx * 0.055;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.02, start + 0.32);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.05, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    window.toggleSound = function () {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-icon").innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+      document.getElementById("sound-label").textContent = soundEnabled ? "Son activé" : "Son coupé";
+    };
+
+    window.spinWheel = function () {
+      if (isSpinning) return;
+      const isPlayable = demoMode || (realDecemberDay !== null && selectedDay === realDecemberDay);
+      if (!isPlayable) return;
+
+      isSpinning = true;
+      const spinBtn = document.getElementById("spin-btn");
+      spinBtn.disabled = true;
+      document.getElementById("spin-btn-text").textContent = "LA ROUE TOURNE...";
+
+      const segments = getWheelSegments();
+      const arc = (2 * Math.PI) / segments.length;
+
+      // 5 à 8 tours complets + angle aléatoire
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+      const randomOffset = Math.random() * 2 * Math.PI;
+      const targetRotation = currentRotation + extraSpins + randomOffset;
+      const duration = 4200;
+      const startTime = performance.now();
+      const startRotation = currentRotation;
+      let lastTickIndex = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Décélération cubique naturelle
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentRotation = startRotation + (targetRotation - startRotation) * easeOut;
+
+        drawWheel(currentRotation);
+
+        // Détecter le passage d'un quartier sous le pointeur en haut (-PI/2)
+        const pointerAngle = ((-Math.PI / 2 - currentRotation) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        const currentIndex = Math.floor(pointerAngle / arc) % segments.length;
+        if (currentIndex !== lastTickIndex) {
+          lastTickIndex = currentIndex;
+          playTickSound();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const winningSegment = segments[currentIndex];
+          handleSpinOutcome(winningSegment.win);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    };
+
+    function handleSpinOutcome(hasWon) {
+      const outcomeData = {
+        day: selectedDay,
+        status: hasWon ? "won" : "lost",
+        spunAt: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(STORAGE_PREFIX + selectedDay, JSON.stringify(outcomeData));
+      } catch (e) {}
+
+      selectDay(selectedDay);
+      renderCalendarGrid();
+
+      if (hasWon) {
+        playWinSparkleSound();
+        showToast("Bravo ! Tu es tombée sur le cadeau du jour !");
+      } else {
+        showToast("Perdu aujourd'hui — retente ta chance demain !");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. GRILLE DES 24 CASES (REPRODUIT L'IMAGE DE RÉFÉRENCE)
+    // ---------------------------------------------------------
+    function renderCalendarGrid() {
+      const container = document.getElementById("calendar-grid");
+      container.innerHTML = "";
+
+      ADVENT_DAYS.forEach((item) => {
+        let saved = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + item.day);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+
+        const isSelected = item.day === selectedDay;
+        const isToday = realDecemberDay !== null && item.day === realDecemberDay;
+        const isFuture = realDecemberDay !== null && item.day > realDecemberDay && !demoMode;
+        const isPast = realDecemberDay !== null && item.day < realDecemberDay && !demoMode;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => {
+          if (demoMode || isToday || saved) {
+            selectDay(item.day);
+            document.getElementById("wheel-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (realDecemberDay === null) {
+            showToast(`Ce cadeau sera à gagner le ${item.dateLabel} 2026 (active « Tester un jour » pour l'essayer).`);
+          } else if (isFuture) {
+            showToast(`Patience ! Cette case ouvrira le ${item.dateLabel} 2026.`);
+          } else {
+            showToast(`La case du ${item.dateLabel} est terminée.`);
+          }
+        };
+
+        // Style de base : cases sombres (6, 12, 18, 24) vs cases blanches bordure or
+        let cardClasses = "advent-card text-left rounded-2xl p-4 sm:p-5 border flex flex-col justify-between min-h-[156px] sm:min-h-[172px] relative ";
+        if (item.vip) {
+          cardClasses += "bg-espresso text-creamLight border-espresso ";
+        } else {
+          cardClasses += "bg-white text-espresso border-goldBorder ";
+        }
+
+        if (isSelected) {
+          cardClasses += "ring-2 ring-gold ring-offset-2 ring-offset-cream ";
+        }
+
+        if (isFuture || isPast) {
+          cardClasses += "opacity-75 ";
+        }
+
+        card.className = cardClasses;
+
+        // Statut en bas de carte
+        let footerStatus = "À gagner aujourd'hui";
+        if (saved && (saved.status === "won" || saved.status === "claimed")) {
+          footerStatus = "✦ Cadeau débloqué";
+        } else if (saved && saved.status === "lost") {
+          footerStatus = "Tenté aujourd'hui";
+        } else if (isToday) {
+          footerStatus = "✦ Ouvert aujourd'hui";
+        } else if (isPast) {
+          footerStatus = "Jour passé";
+        } else if (isFuture) {
+          footerStatus = `Ouvre le ${item.dateLabel}`;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <span class="block font-serif text-base sm:text-lg font-bold text-gold leading-none">${item.day}</span>
+                <span class="block w-4 h-[1.5px] bg-gold mt-1.5"></span>
+              </div>
+              <span class="text-[10px] font-semibold tracking-wider uppercase ${item.vip ? "text-creamLight/70" : "text-ink/55"}">
+                ${item.dateLabel}
+              </span>
+            </div>
+
+            <h3 class="font-serif text-[15px] sm:text-base font-bold leading-snug ${item.vip ? "text-white" : "text-espresso"}">
+              ${item.title}
+            </h3>
+            <p class="text-[11px] mt-1 leading-snug ${item.vip ? "text-creamLight/75" : "text-ink/60"}">
+              ${item.sub}
+            </p>
+          </div>
+
+          <p class="text-[10px] font-medium mt-4 pt-2 border-t ${item.vip ? "border-white/10 text-gold" : "border-goldBorder/40 text-ink/55"}">
+            ${footerStatus}
+          </p>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 6. VALIDATION DES 4 CONDITIONS & ENVOI VERS GMAIL
+    // ---------------------------------------------------------
+    function initCheckboxes() {
+      const checkboxes = document.querySelectorAll(".cond-checkbox");
+      const counter = document.getElementById("cond-counter");
+      const claimBtn = document.getElementById("claim-btn");
+
+      function update() {
+        const checked = Array.from(checkboxes).filter((c) => c.checked).length;
+        counter.textContent = `${checked} / 4`;
+        claimBtn.disabled = checked < 4;
+      }
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const label = cb.closest(".cond-card");
+          if (cb.checked) {
+            label.classList.add("border-espresso", "bg-cream");
+            label.classList.remove("border-goldBorder/80", "bg-white");
+          } else {
+            label.classList.remove("border-espresso", "bg-cream");
+            label.classList.add("border-goldBorder/80", "bg-white");
+          }
+          update();
+        });
+      });
+    }
+
+    document.getElementById("winner-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const checkboxes = document.querySelectorAll(".cond-checkbox");
+      if (Array.from(checkboxes).filter((c) => c.checked).length < 4) {
+        showToast("Valide d'abord les 4 conditions obligatoires.");
+        return;
+      }
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim();
+      let instagram = document.getElementById("instagram").value.trim().replace(/\s+/g, "");
+      let tiktok = document.getElementById("tiktok").value.trim().replace(/\s+/g, "");
+
+      if (!fullName || !phone || !email || !instagram || !tiktok) {
+        showToast("Merci de remplir tous les champs obligatoires.");
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("Merci d'indiquer une adresse e-mail valide.");
+        return;
+      }
+
+      if (!instagram.startsWith("@")) instagram = "@" + instagram;
+      if (!tiktok.startsWith("@")) tiktok = "@" + tiktok;
+
+      const item = ADVENT_DAYS.find((d) => d.day === selectedDay) || ADVENT_DAYS[0];
+      const now = new Date();
+      const horodatage = now.toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      const reference = `KTK-J${String(item.day).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const prizeLabel = `Case ${item.day} (${item.dateLabel}) : ${item.title} (${item.sub})`;
+
+      const claimBtn = document.getElementById("claim-btn");
+      const spinner = document.getElementById("claim-spinner");
+      const btnText = document.getElementById("claim-btn-text");
+      claimBtn.disabled = true;
+      spinner.classList.remove("hidden");
+      btnText.textContent = "ENVOI EN COURS...";
+
+      const passData = {
+        reference,
+        fullName,
+        phone,
+        email,
+        instagram,
+        tiktok,
+        prizeLabel,
+        horodatage
+      };
+
+      // Sauvegarde locale immédiate
+      try {
+        localStorage.setItem(
+          STORAGE_PREFIX + selectedDay,
+          JSON.stringify({ day: selectedDay, status: "claimed", pass: passData })
+        );
+      } catch (err) {}
+
+      // Tentative d'envoi AJAX vers kitoko.ladies@gmail.com
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/" + DESTINATION_EMAIL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`,
+            _template: "table",
+            _captcha: "false",
+            Reference_Pass: reference,
+            Case_et_Cadeau: prizeLabel,
+            Horodatage_Exact: horodatage,
+            Nom_et_Prenom: fullName,
+            Telephone_WhatsApp: phone,
+            Email: email,
+            Pseudo_Instagram: instagram,
+            Pseudo_TikTok: tiktok,
+            Conditions_Validees: "Oui (Abonnée IG & TikTok + 3 amies taguées + Repost story)"
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === "true" || data.success === true)) {
+          spinner.classList.add("hidden");
+          btnText.textContent = "VALIDER MON GAIN";
+          selectDay(selectedDay);
+          renderCalendarGrid();
+          showToast("Ton gain a bien été envoyé à Kitoko Ladies !");
+          return;
+        }
+        throw new Error("AJAX non activé");
+      } catch (err) {
+        // Fallback automatique en POST classique (utile lors de la toute première activation FormSubmit)
+        document.getElementById("instagram").value = instagram;
+        document.getElementById("tiktok").value = tiktok;
+        document.getElementById("fs-subject").value = `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`;
+        document.getElementById("fs-ref").value = reference;
+        document.getElementById("fs-prize").value = prizeLabel;
+        document.getElementById("fs-time").value = horodatage;
+        document.getElementById("fs-next").value = window.location.origin + window.location.pathname;
+        this.submit();
+      }
+    });
+
+    function renderWinnerPass(pass) {
+      document.getElementById("pass-ref-display").textContent = pass.reference;
+      document.getElementById("pass-name-display").textContent = pass.fullName;
+      document.getElementById("pass-prize-display").textContent = pass.prizeLabel;
+      document.getElementById("pass-socials-display").textContent = `${pass.instagram} / ${pass.tiktok}`;
+      document.getElementById("pass-time-display").textContent = pass.horodatage;
+    }
+
+    window.copyWinnerPass = function () {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + selectedDay);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+      if (!saved || !saved.pass) return;
+
+      const p = saved.pass;
+      const text = [
+        "PASS GAGNANTE — CALENDRIER DE L'AVENT KITOKO LADIES",
+        `Référence : ${p.reference}`,
+        `Lot : ${p.prizeLabel}`,
+        `Gagnante : ${p.fullName}`,
+        `Téléphone : ${p.phone}`,
+        `Instagram : ${p.instagram} | TikTok : ${p.tiktok}`,
+        `Horodatage : ${p.horodatage}`
+      ].join("\n");
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Récapitulatif copié dans le presse-papier !");
+      } catch (e) {
+        showToast("Fais une capture d'écran de ton pass.");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    };
+
+    // Notifications Toast
+    let toastTimer = null;
+    window.showToast = function (msg) {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-message").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 5000);
+    };
+
+    window.hideToast = function () {
+      document.getElementById("toast-banner").classList.add("hidden");
+    };
+  </script>
+</body>
+</html>
