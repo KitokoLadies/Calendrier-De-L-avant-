@@ -111,7 +111,7 @@
     <header class="animate-fade-up space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div>
-          <p class="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-gold uppercase mb-1.5">
+          <p id="secret-admin-trigger" class="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-gold uppercase mb-1.5 select-none cursor-default">
             KITOKO LADIES &bull; DÉCEMBRE 2026
           </p>
           <h1 class="font-serif text-3xl sm:text-5xl lg:text-[52px] font-normal text-espresso tracking-tight leading-none">
@@ -134,7 +134,7 @@
         </p>
       </div>
 
-      <!-- Barre de statut / Mode Test Organisatrice -->
+      <!-- Barre de statut publique (sans aucun bouton de test visible pour les clientes) -->
       <div id="status-bar" class="bg-white/85 border border-goldBorder rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2.5">
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-gold shrink-0"></span>
@@ -156,31 +156,77 @@
 
           <button
             type="button"
-            id="demo-toggle-btn"
-            onclick="toggleDemoPanel()"
-            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-espresso/5 border border-espresso/15 text-espresso font-semibold hover:bg-espresso hover:text-creamLight transition-colors"
+            onclick="previewGlitterSound()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-gold/15 border border-gold text-espresso font-semibold hover:bg-gold hover:text-espresso transition-colors flex items-center gap-1.5"
           >
-            Tester un jour (Aperçu)
+            <span>&#10024;</span>
+            <span>Écouter les paillettes</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="downloadGlitterWav()"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-creamLight border border-goldBorder text-espresso font-medium hover:border-espresso transition-colors flex items-center gap-1.5"
+            title="Télécharger le bruitage paillettes en .WAV"
+          >
+            <span>&#11015;</span>
+            <span>Bruitage .WAV</span>
           </button>
         </div>
       </div>
 
-      <!-- Panneau sélecteur de jour pour tester avant ou pendant décembre -->
-      <div id="demo-panel" class="hidden bg-white border border-gold rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <!-- Accès PIN Organisatrice (invisible tant que le geste secret n'est pas déclenché) -->
+      <div id="admin-pin-box" class="hidden bg-espresso text-creamLight border border-gold rounded-2xl p-4 shadow-md">
+        <form onsubmit="submitAdminPin(event)" class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs">
+            <span class="font-bold text-gold uppercase tracking-wider block">Accès Organisatrice Kitoko Ladies</span>
+            <span class="text-creamLight/80">Entre ton code privé pour activer le mode test :</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="password"
+              id="admin-pin-input"
+              inputmode="numeric"
+              placeholder="Code secret"
+              class="min-h-[40px] w-32 px-3 py-1.5 rounded-xl bg-white text-espresso text-sm font-semibold focus:outline-none"
+            />
+            <button type="submit" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-gold text-espresso text-xs font-bold uppercase tracking-wider hover:opacity-90">
+              Déverrouiller
+            </button>
+            <button type="button" onclick="closeAdminPinBox()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/10 text-creamLight text-xs hover:bg-white/20">
+              Fermer
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Panneau Privé Organisatrice (uniquement accessible via lien secret ou code PIN) -->
+      <div id="demo-panel" class="hidden bg-white border-2 border-gold rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-gold">Mode Aperçu / Test</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">
+              &#128274; Mode Test Privé Organisatrice (Invisible pour les clientes)
+            </p>
             <p class="text-xs text-ink/75">
-              Sélectionne n'importe quelle case (1 à 24 décembre) pour tester la roue ou réinitialiser ton essai du jour :
+              Sélectionne n'importe quelle case (1 à 24 décembre) pour tester la roue ou réinitialiser ton essai :
             </p>
           </div>
-          <button
-            type="button"
-            onclick="resetCurrentDaySpin()"
-            class="min-h-[40px] px-3.5 py-2 rounded-xl bg-cream border border-goldBorder text-espresso text-xs font-semibold hover:border-espresso transition-colors"
-          >
-            Rejouer ce jour
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="resetCurrentDaySpin()"
+              class="min-h-[40px] px-3.5 py-2 rounded-xl bg-cream border border-goldBorder text-espresso text-xs font-semibold hover:border-espresso transition-colors"
+            >
+              Rejouer ce jour
+            </button>
+            <button
+              type="button"
+              onclick="exitAdminMode()"
+              class="min-h-[40px] px-3.5 py-2 rounded-xl bg-espresso text-creamLight text-xs font-semibold hover:bg-burgundyHover transition-colors"
+            >
+              Quitter le mode test
+            </button>
+          </div>
         </div>
         <div id="demo-days-grid" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 pt-1"></div>
       </div>
@@ -232,15 +278,14 @@
         <div class="lg:col-span-6 space-y-5">
           <!-- Carte du cadeau en jeu aujourd'hui -->
           <div id="active-day-card" class="rounded-2xl border border-goldBorder bg-creamLight p-5 sm:p-6 transition-colors">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span id="active-day-badge" class="text-xs font-bold tracking-[0.18em] text-gold uppercase">
-                1 DÉCEMBRE 2026
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="active-day-badge" class="text-[11px] font-bold tracking-[0.2em] text-goldDark uppercase">
+                CASE N°1 &bull; 1 DÉC. 2026
               </span>
               <span id="active-day-tag" class="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold/15 text-goldDark">
                 Cadeau du jour
               </span>
             </div>
-
             <h2 id="active-prize-title" class="font-serif text-2xl sm:text-3xl font-bold text-espresso leading-snug">
               -10 %
             </h2>
@@ -249,11 +294,28 @@
             </p>
           </div>
 
-          <!-- ÉTAT 1 : PRÊT À TOURNER -->
+          <!-- ÉTAT 1 : PRÊT À TOURNER (AVEC VÉRIFICATION E-MAIL + IP UNIQUE) -->
           <div id="state-ready" class="space-y-4">
             <p class="text-xs sm:text-sm text-ink/80 leading-relaxed">
-              Tente ta chance sur la roue du jour ! Si la roue s'arrête sur le <strong class="text-espresso">Cadeau du Jour</strong>, tu pourras valider ton gain (réservé à la 1<sup>re</sup> gagnante conforme du jour).
+              Entre ton adresse e-mail ci-dessous puis tourne la roue du jour ! Si elle s'arrête sur le <strong class="text-espresso">Cadeau du Jour</strong>, tu pourras valider ton gain (réservé à la 1<sup>re</sup> gagnante conforme du jour).
             </p>
+
+            <div class="bg-creamLight border border-goldBorder rounded-2xl p-4 space-y-2">
+              <label for="spin-email" class="block text-[11px] font-bold tracking-[0.14em] text-espresso uppercase">
+                Ton adresse e-mail pour participer <span class="text-gold">*</span>
+              </label>
+              <input
+                type="email"
+                id="spin-email"
+                autocomplete="email"
+                placeholder="Ex. ines.diallo@gmail.com"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso"
+              />
+              <p class="text-[11px] text-ink/60 flex items-center gap-1.5">
+                <span class="text-gold font-bold">&#128274;</span>
+                <span>1 seule participation autorisée par jour (contrôle par adresse e-mail et adresse IP).</span>
+              </p>
+            </div>
 
             <button
               type="button"
@@ -308,6 +370,7 @@
               <input type="hidden" name="Reference_Pass" id="fs-ref" value="" />
               <input type="hidden" name="Case_et_Cadeau" id="fs-prize" value="" />
               <input type="hidden" name="Horodatage_Exact" id="fs-time" value="" />
+              <input type="hidden" name="Adresse_IP" id="fs-ip" value="" />
 
               <!-- Les 4 Conditions Obligatoires -->
               <div class="bg-creamLight border border-goldBorder rounded-2xl p-4 space-y-2.5">
@@ -403,16 +466,17 @@
 
                 <div>
                   <label for="email" class="block text-[11px] font-semibold text-espresso uppercase tracking-wider mb-1">
-                    Adresse E-mail <span class="text-gold">*</span>
+                    Adresse E-mail (verrouillée) <span class="text-gold">*</span>
                   </label>
                   <input
                     type="email"
                     id="email"
                     name="Email"
                     required
+                    readonly
                     autocomplete="email"
                     placeholder="ines@email.com"
-                    class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-creamLight border border-goldBorder text-base text-ink focus:outline-none focus:border-espresso focus:bg-white"
+                    class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-cream border border-goldBorder text-base text-ink/80 cursor-not-allowed focus:outline-none"
                   />
                 </div>
               </div>
@@ -553,6 +617,10 @@
   <script>
     const DESTINATION_EMAIL = "kitoko.ladies@gmail.com";
     const STORAGE_PREFIX = "kitoko_avent_2026_day_";
+    const REGISTRY_KEY = "kitoko_avent_lock_registry_2026";
+    const COOKIE_NAME = "ktk_avent_lock_2026";
+    const ADMIN_URL_TOKEN = "kitoko2026";
+    const ADMIN_PIN_CODE = "2026";
 
     // Les 24 lots exacts issus de la capture d'écran (vip: true pour les 4 cases sombres 6, 12, 18, 24)
     const ADVENT_DAYS = [
@@ -565,7 +633,7 @@
       { day: 7, dateLabel: "7 DÉC.", title: "Soin profond", sub: "offert au salon", vip: false },
       { day: 8, dateLabel: "8 DÉC.", title: "-20 %", sub: "sur les mèches", vip: false },
       { day: 9, dateLabel: "9 DÉC.", title: "Bon brushing", sub: "offert au salon", vip: false },
-      { day: 10, dateLabel: "10 DÉC.", title: "Accessoire Kitoko ( parfum )", sub: "à gagner", vip: false },
+      { day: 10, dateLabel: "10 DÉC.", title: "Accessoire Kitoko (parfum)", sub: "à gagner", vip: false },
       { day: 11, dateLabel: "11 DÉC.", title: "-10 %", sub: "sur un soin", vip: false },
       { day: 12, dateLabel: "12 DÉC.", title: "Bon d'achat 30 €", sub: "valable au salon", vip: true },
       { day: 13, dateLabel: "13 DÉC.", title: "Maquillage offert", sub: "personnalisé", vip: false },
@@ -577,7 +645,7 @@
       { day: 19, dateLabel: "19 DÉC.", title: "10 € offerts", sub: "sur une pose", vip: false },
       { day: 20, dateLabel: "20 DÉC.", title: "Bon d'achat 40 €", sub: "valable au salon", vip: false },
       { day: 21, dateLabel: "21 DÉC.", title: "Soin nourrissant", sub: "offert au salon", vip: false },
-      { day: 22, dateLabel: "22 DÉC.", title: "Accessoire Kitoko ( parfum ou essentiel )", sub: "édition spéciale", vip: false },
+      { day: 22, dateLabel: "22 DÉC.", title: "Accessoire Kitoko (parfum ou essentiel)", sub: "édition spéciale", vip: false },
       { day: 23, dateLabel: "23 DÉC.", title: "-25 %", sub: "sur une prestation", vip: false },
       { day: 24, dateLabel: "24 DÉC.", title: "Perruque Offerte", sub: "pour finir en beauté", vip: true }
     ];
@@ -590,9 +658,126 @@
     let isSpinning = false;
     let soundEnabled = true;
     let audioCtx = null;
+    let clientIpAddress = "";
+    let activePlayerEmail = "";
+    let secretClickCount = 0;
+    let secretClickTimer = null;
 
     // ---------------------------------------------------------
-    // 1. INITIALISATION DE LA DATE & DU CALENDRIER
+    // 0. SÉCURITÉ ANTI-TRICHE (E-MAIL NORMALISÉ + IP + COOKIE)
+    // ---------------------------------------------------------
+    function normalizeEmail(rawEmail) {
+      const cleaned = String(rawEmail || "").trim().toLowerCase();
+      const parts = cleaned.split("@");
+      if (parts.length !== 2) return cleaned;
+      let [local, domain] = parts;
+      // Normalisation des alias Gmail (+tag et points ignorés par Gmail)
+      if (domain === "gmail.com" || domain === "googlemail.com") {
+        domain = "gmail.com";
+        local = local.split("+")[0].replace(/\./g, "");
+      } else {
+        local = local.split("+")[0];
+      }
+      return `${local}@${domain}`;
+    }
+
+    async function fetchClientIp() {
+      try {
+        const cached = sessionStorage.getItem("ktk_client_ip");
+        if (cached) {
+          clientIpAddress = cached;
+          return cached;
+        }
+      } catch (e) {}
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1800);
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        clearTimeout(timeoutId);
+        const data = await res.json();
+        if (data && data.ip) {
+          clientIpAddress = String(data.ip).trim();
+          try {
+            sessionStorage.setItem("ktk_client_ip", clientIpAddress);
+          } catch (e) {}
+          return clientIpAddress;
+        }
+      } catch (e) {
+        clearTimeout(timeoutId);
+      }
+      return clientIpAddress;
+    }
+
+    function readCookieRegistry() {
+      try {
+        const match = document.cookie.split("; ").find((row) => row.startsWith(COOKIE_NAME + "="));
+        if (!match) return {};
+        return JSON.parse(decodeURIComponent(match.split("=")[1])) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function getLockRegistry() {
+      let localData = {};
+      try {
+        const raw = localStorage.getItem(REGISTRY_KEY);
+        if (raw) localData = JSON.parse(raw) || {};
+      } catch (e) {}
+      const cookieData = readCookieRegistry();
+      return { ...cookieData, ...localData };
+    }
+
+    function saveLockRegistry(registry) {
+      const serialized = JSON.stringify(registry);
+      try {
+        localStorage.setItem(REGISTRY_KEY, serialized);
+      } catch (e) {}
+      try {
+        document.cookie = `${COOKIE_NAME}=${encodeURIComponent(serialized)}; max-age=2592000; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+
+    function checkAlreadyPlayed(dayNum, normEmail, ip) {
+      const registry = getLockRegistry();
+      const dayEntry = registry[String(dayNum)];
+      if (!dayEntry) return null;
+
+      const emails = Array.isArray(dayEntry.emails) ? dayEntry.emails : [];
+      const ips = Array.isArray(dayEntry.ips) ? dayEntry.ips : [];
+
+      if (normEmail && emails.includes(normEmail)) {
+        return { reason: "email", record: dayEntry.lastRecord || null };
+      }
+      if (ip && ips.includes(ip)) {
+        return { reason: "ip", record: dayEntry.lastRecord || null };
+      }
+      return null;
+    }
+
+    function registerPlayLock(dayNum, normEmail, ip, recordObj) {
+      const registry = getLockRegistry();
+      const key = String(dayNum);
+      const existing = registry[key] || { emails: [], ips: [], lastRecord: null };
+
+      if (normEmail && !existing.emails.includes(normEmail)) {
+        existing.emails.push(normEmail);
+      }
+      if (ip && !existing.ips.includes(ip)) {
+        existing.ips.push(ip);
+      }
+      existing.lastRecord = recordObj;
+      registry[key] = existing;
+
+      saveLockRegistry(registry);
+      try {
+        localStorage.setItem(STORAGE_PREFIX + dayNum, JSON.stringify(recordObj));
+      } catch (e) {}
+    }
+
+    // ---------------------------------------------------------
+    // 1. INITIALISATION DE LA DATE & ACCÈS PRIVÉ ORGANISATRICE
     // ---------------------------------------------------------
     function detectDecemberDay() {
       const now = new Date();
@@ -609,9 +794,77 @@
       }
     }
 
+    function enableAdminMode() {
+      demoMode = true;
+      document.getElementById("admin-pin-box").classList.add("hidden");
+      document.getElementById("demo-panel").classList.remove("hidden");
+      updateStatusBanner();
+      selectDay(selectedDay);
+      renderCalendarGrid();
+    }
+
+    window.exitAdminMode = function () {
+      demoMode = false;
+      document.getElementById("demo-panel").classList.add("hidden");
+      if (window.location.search.includes("admin=")) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      detectDecemberDay();
+      updateStatusBanner();
+      selectDay(selectedDay);
+      renderCalendarGrid();
+      showToast("Mode test privé désactivé.");
+    };
+
+    window.closeAdminPinBox = function () {
+      document.getElementById("admin-pin-box").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+    };
+
+    window.submitAdminPin = function (e) {
+      e.preventDefault();
+      const val = document.getElementById("admin-pin-input").value.trim();
+      if (val === ADMIN_PIN_CODE) {
+        document.getElementById("admin-pin-input").value = "";
+        enableAdminMode();
+        showToast("Mode test privé déverrouillé !");
+      } else {
+        showToast("Code secret incorrect.");
+      }
+    };
+
     document.addEventListener("DOMContentLoaded", () => {
       detectDecemberDay();
+      fetchClientIp();
       buildDemoSelector();
+
+      // Déverrouillage automatique uniquement si le paramètre secret ?admin=kitoko2026 est présent
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("admin") === ADMIN_URL_TOKEN) {
+        demoMode = true;
+        document.getElementById("demo-panel").classList.remove("hidden");
+      }
+
+      // Geste secret : 5 clics rapides sur "KITOKO LADIES • DÉCEMBRE 2026" pour ouvrir le code PIN
+      const secretTrigger = document.getElementById("secret-admin-trigger");
+      if (secretTrigger) {
+        secretTrigger.addEventListener("click", () => {
+          secretClickCount++;
+          clearTimeout(secretClickTimer);
+          secretClickTimer = setTimeout(() => {
+            secretClickCount = 0;
+          }, 2500);
+
+          if (secretClickCount >= 5) {
+            secretClickCount = 0;
+            if (!demoMode) {
+              document.getElementById("admin-pin-box").classList.remove("hidden");
+              document.getElementById("admin-pin-input").focus();
+            }
+          }
+        });
+      }
+
       updateStatusBanner();
       selectDay(selectedDay);
       renderCalendarGrid();
@@ -629,13 +882,13 @@
 
       if (demoMode) {
         statusDot.className = "w-2.5 h-2.5 rounded-full bg-burgundy shrink-0";
-        statusText.innerHTML = `Mode Aperçu actif — Tu testes actuellement la <strong>Case N°${selectedDay} (${selectedDay} Décembre)</strong>.`;
+        statusText.innerHTML = `Mode Test Privé actif — Tu testes la <strong>Case N°${selectedDay} (${selectedDay} Décembre)</strong>.`;
       } else if (realDecemberDay !== null) {
         statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0";
         statusText.innerHTML = `Aujourd'hui : <strong>${realDecemberDay} Décembre 2026</strong> — La case N°${realDecemberDay} est ouverte !`;
       } else {
         statusDot.className = "w-2.5 h-2.5 rounded-full bg-gold shrink-0";
-        statusText.innerHTML = `Ouverture officielle du <strong>1er au 24 Décembre 2026</strong> (clique sur « Tester un jour » pour essayer la roue dès maintenant).`;
+        statusText.innerHTML = `Ouverture officielle du <strong>1er au 24 Décembre 2026</strong> — 1 participation par jour et par personne.`;
       }
     }
 
@@ -661,23 +914,12 @@
       });
     }
 
-    window.toggleDemoPanel = function () {
-      const panel = document.getElementById("demo-panel");
-      const isHidden = panel.classList.contains("hidden");
-      if (isHidden) {
-        panel.classList.remove("hidden");
-        demoMode = true;
-        updateStatusBanner();
-        selectDay(selectedDay);
-        renderCalendarGrid();
-      } else {
-        panel.classList.add("hidden");
-      }
-    };
-
     window.resetCurrentDaySpin = function () {
       try {
         localStorage.removeItem(STORAGE_PREFIX + selectedDay);
+        const registry = getLockRegistry();
+        delete registry[String(selectedDay)];
+        saveLockRegistry(registry);
       } catch (e) {}
       selectDay(selectedDay);
       renderCalendarGrid();
@@ -716,26 +958,18 @@
         activeTag.textContent = "Cadeau du jour";
         activeTag.className = "text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold/15 text-goldDark";
       }
-
-      // Mise à jour des boutons de démo
-      document.querySelectorAll(".demo-day-btn").forEach((b) => {
-        if (Number(b.dataset.day) === dayNum) {
-          b.classList.add("bg-espresso", "text-creamLight");
-          b.classList.remove("bg-creamLight", "text-espresso");
-        } else {
-          b.classList.remove("bg-espresso", "text-creamLight");
-          b.classList.add("bg-creamLight", "text-espresso");
-        }
-      });
-
-      // Redessiner la roue avec le cadeau de ce jour
-      drawWheel(currentRotation);
-
-      // Vérifier si ce jour a déjà été joué sur cet appareil
+      // Vérifier si ce jour a déjà été joué sur cet appareil ou via le registre IP/E-mail
       let savedRecord = null;
       try {
         const raw = localStorage.getItem(STORAGE_PREFIX + dayNum);
-        if (raw) savedRecord = JSON.parse(raw);
+        if (raw) {
+          savedRecord = JSON.parse(raw);
+        } else {
+          const registry = getLockRegistry();
+          if (registry[String(dayNum)] && registry[String(dayNum)].lastRecord) {
+            savedRecord = registry[String(dayNum)].lastRecord;
+          }
+        }
       } catch (e) {}
 
       const stateReady = document.getElementById("state-ready");
@@ -744,13 +978,21 @@
       const statePass = document.getElementById("state-pass");
       const spinBtn = document.getElementById("spin-btn");
       const spinBtnText = document.getElementById("spin-btn-text");
+      const spinEmailInput = document.getElementById("spin-email");
 
       stateReady.classList.add("hidden");
       stateLost.classList.add("hidden");
       stateWon.classList.add("hidden");
       statePass.classList.add("hidden");
 
+      drawWheel(currentRotation);
+
       if (savedRecord) {
+        if (savedRecord.email) {
+          activePlayerEmail = savedRecord.email;
+          const claimEmailInput = document.getElementById("email");
+          if (claimEmailInput) claimEmailInput.value = savedRecord.email;
+        }
         if (savedRecord.status === "lost") {
           stateLost.classList.remove("hidden");
         } else if (savedRecord.status === "claimed" && savedRecord.pass) {
@@ -768,9 +1010,11 @@
 
       if (isPlayable) {
         spinBtn.disabled = false;
+        if (spinEmailInput) spinEmailInput.disabled = false;
         spinBtnText.textContent = `TOURNER LA ROUE (${item.dateLabel})`;
       } else {
         spinBtn.disabled = true;
+        if (spinEmailInput) spinEmailInput.disabled = true;
         if (realDecemberDay !== null && dayNum < realDecemberDay) {
           spinBtnText.textContent = "CASE TERMINÉE";
         } else {
@@ -860,90 +1104,200 @@
       });
     }
 
-    // Notes cristallines hautes fréquences pour l'effet "paillettes"
-    const SPARKLE_NOTES = [1760, 1975.53, 2093.0, 2349.32, 2637.02, 3135.96, 3520.0];
-    let sparkleStep = 0;
+    // =========================================================
+    // MOTEUR AUDIO GRANULAIRE : BRUITAGE PAILLETTES / ÉTOILES
+    // =========================================================
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
 
-    // Son scintillant façon "paillettes" via Web Audio API (aucune URL externe)
+    // Génère un micro-grain cristallin avec partiels inharmoniques (effet paillette/verre fin)
+    function scheduleGlitterGrain(ctx, startTime, baseFreq, peakGain, decay) {
+      const oscMain = ctx.createOscillator();
+      const oscBell = ctx.createOscillator();
+      const gainMain = ctx.createGain();
+      const gainBell = ctx.createGain();
+
+      // Fondamentale haute fréquence scintillante
+      oscMain.type = "sine";
+      oscMain.frequency.setValueAtTime(baseFreq, startTime);
+      oscMain.frequency.exponentialRampToValueAtTime(Math.min(baseFreq * 1.04, 16000), startTime + decay);
+
+      // Partiel métallique/cristallin (ratio 2.41 typique des clochettes et paillettes)
+      const bellFreq = Math.min(baseFreq * 2.41, 17500);
+      oscBell.type = "sine";
+      oscBell.frequency.setValueAtTime(bellFreq, startTime);
+      oscBell.frequency.exponentialRampToValueAtTime(Math.min(bellFreq * 1.02, 18000), startTime + decay * 0.75);
+
+      // Enveloppe percussive ultra-fine
+      gainMain.gain.setValueAtTime(0.0001, startTime);
+      gainMain.gain.linearRampToValueAtTime(peakGain, startTime + 0.004);
+      gainMain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
+
+      gainBell.gain.setValueAtTime(0.0001, startTime);
+      gainBell.gain.linearRampToValueAtTime(peakGain * 0.45, startTime + 0.003);
+      gainBell.gain.exponentialRampToValueAtTime(0.0001, startTime + decay * 0.75);
+
+      oscMain.connect(gainMain);
+      gainMain.connect(ctx.destination);
+      oscBell.connect(gainBell);
+      gainBell.connect(ctx.destination);
+
+      oscMain.start(startTime);
+      oscMain.stop(startTime + decay + 0.02);
+      oscBell.start(startTime);
+      oscBell.stop(startTime + decay * 0.8 + 0.02);
+    }
+
+    // Souffle d'air scintillant haute fréquence (poussière d'étoiles)
+    function scheduleShimmerDust(ctx, startTime, duration, peakGain) {
+      const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(6800, startTime);
+      filter.frequency.exponentialRampToValueAtTime(9200, startTime + duration);
+      filter.Q.value = 2.8;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, startTime);
+      env.gain.linearRampToValueAtTime(peakGain, startTime + duration * 0.25);
+      env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      noise.connect(filter);
+      filter.connect(env);
+      env.connect(ctx.destination);
+
+      noise.start(startTime);
+      noise.stop(startTime + duration + 0.01);
+    }
+
+    // Pincée de paillettes à chaque cran de la roue
     function playTickSound() {
       if (!soundEnabled) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const grainCount = 5;
+
+        scheduleShimmerDust(ctx, now, 0.06, 0.018);
+
+        for (let i = 0; i < grainCount; i++) {
+          const offset = i * 0.009 + Math.random() * 0.006;
+          const freq = 3000 + Math.random() * 3600;
+          const decay = 0.055 + Math.random() * 0.045;
+          scheduleGlitterGrain(ctx, now + offset, freq, 0.024, decay);
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-
-        const now = audioCtx.currentTime;
-        const baseFreq = SPARKLE_NOTES[sparkleStep % SPARKLE_NOTES.length];
-        sparkleStep++;
-
-        // Oscillateur principal cristallin
-        const osc1 = audioCtx.createOscillator();
-        const gain1 = audioCtx.createGain();
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(baseFreq, now);
-        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.03, now + 0.11);
-
-        gain1.gain.setValueAtTime(0.001, now);
-        gain1.gain.linearRampToValueAtTime(0.045, now + 0.01);
-        gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
-
-        // Harmonique aiguë pour le scintillement
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
-        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 1.54, now + 0.09);
-
-        gain2.gain.setValueAtTime(0.001, now);
-        gain2.gain.linearRampToValueAtTime(0.022, now + 0.008);
-        gain2.gain.exponentialRampToValueAtTime(0.0005, now + 0.1);
-
-        osc1.connect(gain1);
-        gain1.connect(audioCtx.destination);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc1.stop(now + 0.14);
-        osc2.start(now);
-        osc2.stop(now + 0.11);
       } catch (e) {}
     }
 
-    // Cascade de paillettes magiques en cas de gain
+    // Pluie complète de paillettes scintillantes (1,8 seconde)
+    function renderGlitterShower(ctx, startTime) {
+      const totalGrains = 44;
+      const span = 1.65;
+
+      scheduleShimmerDust(ctx, startTime, 1.5, 0.025);
+
+      for (let i = 0; i < totalGrains; i++) {
+        const progress = i / totalGrains;
+        const offset = progress * span + (Math.random() - 0.5) * 0.025;
+        // Montée progressive dans les aigus avec scintillement aléatoire
+        const freq = 2500 + progress * 3600 + Math.random() * 1400;
+        const decay = 0.11 + Math.random() * 0.14;
+        const gain = 0.026 * (1 - progress * 0.35);
+        scheduleGlitterGrain(ctx, startTime + Math.max(0, offset), freq, gain, decay);
+      }
+    }
+
+    // Cascade de paillettes en cas de gain sur la roue
     function playWinSparkleSound() {
       if (!soundEnabled) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-
-        const cascade = [1567.98, 1975.53, 2349.32, 2637.02, 3135.96, 3520.0, 3951.07, 4698.63];
-        cascade.forEach((freq, idx) => {
-          const start = audioCtx.currentTime + idx * 0.055;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, start);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.02, start + 0.32);
-
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.05, start + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.35);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(start);
-          osc.stop(start + 0.36);
-        });
+        const ctx = getAudioContext();
+        renderGlitterShower(ctx, ctx.currentTime);
       } catch (e) {}
     }
+
+    // Bouton d'écoute directe du bruitage pailleté
+    window.previewGlitterSound = function () {
+      if (!soundEnabled) {
+        soundEnabled = true;
+        document.getElementById("sound-icon").innerHTML = "&#128266;";
+        document.getElementById("sound-label").textContent = "Son activé";
+      }
+      try {
+        const ctx = getAudioContext();
+        renderGlitterShower(ctx, ctx.currentTime);
+      } catch (e) {}
+    };
+
+    // Export du bruitage paillettes en fichier audio .WAV téléchargeable
+    window.downloadGlitterWav = async function () {
+      try {
+        const sampleRate = 44100;
+        const duration = 2.1;
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const offlineCtx = new OfflineCtx(1, sampleRate * duration, sampleRate);
+
+        renderGlitterShower(offlineCtx, 0.02);
+        const renderedBuffer = await offlineCtx.startRendering();
+        const samples = renderedBuffer.getChannelData(0);
+
+        // Encodage PCM 16-bit WAV
+        const buffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buffer);
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, samples.length * 2, true);
+
+        let offset = 44;
+        for (let i = 0; i < samples.length; i++, offset += 2) {
+          const s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        }
+
+        const blob = new Blob([buffer], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "bruitage-paillettes-kitoko.wav";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Fichier audio bruitage-paillettes-kitoko.wav téléchargé !");
+      } catch (e) {
+        showToast("Impossible de générer le fichier .WAV sur ce navigateur.");
+      }
+    };
 
     window.toggleSound = function () {
       soundEnabled = !soundEnabled;
@@ -951,14 +1305,57 @@
       document.getElementById("sound-label").textContent = soundEnabled ? "Son activé" : "Son coupé";
     };
 
-    window.spinWheel = function () {
+    window.spinWheel = async function () {
       if (isSpinning) return;
       const isPlayable = demoMode || (realDecemberDay !== null && selectedDay === realDecemberDay);
       if (!isPlayable) return;
 
-      isSpinning = true;
+      const spinEmailInput = document.getElementById("spin-email");
+      const rawEmail = spinEmailInput ? spinEmailInput.value.trim() : "";
+
+      if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+        showToast("Entre une adresse e-mail valide avant de tourner la roue.");
+        if (spinEmailInput) spinEmailInput.focus();
+        return;
+      }
+
+      const normEmail = normalizeEmail(rawEmail);
+      activePlayerEmail = rawEmail.toLowerCase();
+
       const spinBtn = document.getElementById("spin-btn");
       spinBtn.disabled = true;
+      document.getElementById("spin-btn-text").textContent = "VÉRIFICATION...";
+
+      // Récupération de l'IP si pas encore en cache
+      if (!clientIpAddress) {
+        await fetchClientIp();
+      }
+
+      // Vérification anti-triche (sauf en mode test privé)
+      if (!demoMode) {
+        const duplicate = checkAlreadyPlayed(selectedDay, normEmail, clientIpAddress);
+        if (duplicate) {
+          spinBtn.disabled = false;
+          const item = ADVENT_DAYS.find((d) => d.day === selectedDay) || ADVENT_DAYS[0];
+          document.getElementById("spin-btn-text").textContent = `TOURNER LA ROUE (${item.dateLabel})`;
+          showToast(
+            duplicate.reason === "email"
+              ? "Cette adresse e-mail a déjà participé aujourd'hui. Reviens demain !"
+              : "Une participation a déjà été enregistrée depuis cette connexion (IP) aujourd'hui."
+          );
+          if (duplicate.record) {
+            try {
+              localStorage.setItem(STORAGE_PREFIX + selectedDay, JSON.stringify(duplicate.record));
+            } catch (e) {}
+            selectDay(selectedDay);
+            renderCalendarGrid();
+          }
+          return;
+        }
+      }
+
+      isSpinning = true;
+      if (spinEmailInput) spinEmailInput.disabled = true;
       document.getElementById("spin-btn-text").textContent = "LA ROUE TOURNE...";
 
       const segments = getWheelSegments();
@@ -1003,15 +1400,16 @@
     };
 
     function handleSpinOutcome(hasWon) {
+      const normEmail = normalizeEmail(activePlayerEmail);
       const outcomeData = {
         day: selectedDay,
         status: hasWon ? "won" : "lost",
+        email: activePlayerEmail,
+        ip: clientIpAddress || "Non détectée",
         spunAt: new Date().toISOString()
       };
 
-      try {
-        localStorage.setItem(STORAGE_PREFIX + selectedDay, JSON.stringify(outcomeData));
-      } catch (e) {}
+      registerPlayLock(selectedDay, normEmail, clientIpAddress, outcomeData);
 
       selectDay(selectedDay);
       renderCalendarGrid();
@@ -1050,7 +1448,7 @@
             selectDay(item.day);
             document.getElementById("wheel-section").scrollIntoView({ behavior: "smooth", block: "start" });
           } else if (realDecemberDay === null) {
-            showToast(`Ce cadeau sera à gagner le ${item.dateLabel} 2026 (active « Tester un jour » pour l'essayer).`);
+            showToast(`Ce cadeau sera à gagner le ${item.dateLabel} 2026.`);
           } else if (isFuture) {
             showToast(`Patience ! Cette case ouvrira le ${item.dateLabel} 2026.`);
           } else {
@@ -1159,7 +1557,7 @@
 
       const fullName = document.getElementById("fullName").value.trim();
       const phone = document.getElementById("phone").value.trim();
-      const email = document.getElementById("email").value.trim();
+      const email = (activePlayerEmail || document.getElementById("email").value).trim().toLowerCase();
       let instagram = document.getElementById("instagram").value.trim().replace(/\s+/g, "");
       let tiktok = document.getElementById("tiktok").value.trim().replace(/\s+/g, "");
 
@@ -1207,13 +1605,14 @@
         horodatage
       };
 
-      // Sauvegarde locale immédiate
-      try {
-        localStorage.setItem(
-          STORAGE_PREFIX + selectedDay,
-          JSON.stringify({ day: selectedDay, status: "claimed", pass: passData })
-        );
-      } catch (err) {}
+      // Sauvegarde locale & verrouillage définitif du jour
+      registerPlayLock(selectedDay, normalizeEmail(email), clientIpAddress, {
+        day: selectedDay,
+        status: "claimed",
+        email,
+        ip: clientIpAddress || "Non détectée",
+        pass: passData
+      });
 
       // Tentative d'envoi AJAX vers kitoko.ladies@gmail.com
       try {
@@ -1230,6 +1629,7 @@
             Reference_Pass: reference,
             Case_et_Cadeau: prizeLabel,
             Horodatage_Exact: horodatage,
+            Adresse_IP: clientIpAddress || "Non détectée",
             Nom_et_Prenom: fullName,
             Telephone_WhatsApp: phone,
             Email: email,
@@ -1257,6 +1657,7 @@
         document.getElementById("fs-ref").value = reference;
         document.getElementById("fs-prize").value = prizeLabel;
         document.getElementById("fs-time").value = horodatage;
+        document.getElementById("fs-ip").value = clientIpAddress || "Non détectée";
         document.getElementById("fs-next").value = window.location.origin + window.location.pathname;
         this.submit();
       }
