@@ -366,6 +366,8 @@
               <input type="hidden" name="_subject" id="fs-subject" value="Gagnante Calendrier de l'Avent Kitoko Ladies" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_replyto" id="fs-replyto" value="" />
+              <input type="hidden" name="_autoresponse" id="fs-autoresponse" value="Bonjour ! Merci pour ta participation au Calendrier de l'Avent Kitoko Ladies. Ta demande de gain a bien été enregistrée avec ton horodatage exact. Notre équipe vérifie actuellement tes 4 conditions (abonnements Instagram & TikTok, 3 amies taguées et repost en story) ainsi que l'ordre d'arrivée pour confirmer la gagnante du jour. À très vite chez Kitoko Ladies !" />
               <input type="hidden" name="_next" id="fs-next" value="" />
               <input type="hidden" name="Reference_Pass" id="fs-ref" value="" />
               <input type="hidden" name="Case_et_Cadeau" id="fs-prize" value="" />
@@ -471,7 +473,7 @@
                   <input
                     type="email"
                     id="email"
-                    name="Email"
+                    name="email"
                     required
                     readonly
                     autocomplete="email"
@@ -616,6 +618,8 @@
   <!-- ========================================================= -->
   <script>
     const DESTINATION_EMAIL = "kitoko.ladies@gmail.com";
+    // Colle ici l'URL Web App de ton Google Apps Script pour enregistrer chaque lancer (GAGNÉ et PERDU) dans Google Sheets :
+    const GOOGLE_SHEETS_KPI_URL = "COLLE_TON_URL_GOOGLE_APPS_SCRIPT_ICI";
     const STORAGE_PREFIX = "kitoko_avent_2026_day_";
     const REGISTRY_KEY = "kitoko_avent_lock_registry_2026";
     const COOKIE_NAME = "ktk_avent_lock_2026";
@@ -628,7 +632,7 @@
       { day: 2, dateLabel: "2 DÉC.", title: "Soin hydratant", sub: "offert au salon", vip: false },
       { day: 3, dateLabel: "3 DÉC.", title: "Cadeaux surprise", sub: "pour cheveux", vip: false },
       { day: 4, dateLabel: "4 DÉC.", title: "-15 %", sub: "sur une perruque", vip: false },
-      { day: 5, dateLabel: "5 DÉC.", title: " Abonnement Silver Offert 1 mois", sub: "personnalisé", vip: false },
+      { day: 5, dateLabel: "5 DÉC.", title: "Diagnostic capillaire à l'achat d'une presta", sub: "personnalisé", vip: false },
       { day: 6, dateLabel: "6 DÉC.", title: "Bon d'achat 20 €", sub: "valable au salon", vip: true },
       { day: 7, dateLabel: "7 DÉC.", title: "Soin profond", sub: "offert au salon", vip: false },
       { day: 8, dateLabel: "8 DÉC.", title: "-20 %", sub: "sur les mèches", vip: false },
@@ -645,7 +649,7 @@
       { day: 19, dateLabel: "19 DÉC.", title: "10 € offerts", sub: "sur une pose", vip: false },
       { day: 20, dateLabel: "20 DÉC.", title: "Bon d'achat 40 €", sub: "valable au salon", vip: false },
       { day: 21, dateLabel: "21 DÉC.", title: "Soin nourrissant", sub: "offert au salon", vip: false },
-      { day: 22, dateLabel: "22 DÉC.", title: "Accessoire Kitoko", sub: "édition spéciale", vip: false },
+      { day: 22, dateLabel: "22 DÉC.", title: "Accessoire Kitoko (parfum ou essentiel)", sub: "édition spéciale", vip: false },
       { day: 23, dateLabel: "23 DÉC.", title: "-25 %", sub: "sur une prestation", vip: false },
       { day: 24, dateLabel: "24 DÉC.", title: "Perruque Offerte", sub: "pour finir en beauté", vip: true }
     ];
@@ -1614,6 +1618,29 @@
         pass: passData
       });
 
+      const autoResponseMessage =
+        `Bonjour ${fullName} !\n\n` +
+        `Ta participation pour la ${prizeLabel} (Réf. ${reference}) a bien été enregistrée le ${horodatage}.\n\n` +
+        `Notre équipe vérifie actuellement l'ordre d'arrivée (1ère gagnante conforme du jour) ainsi que tes 4 conditions (abonnements Instagram & TikTok, 3 amies taguées et repost en story). Si tu es la gagnante du jour, tu recevras très vite ton bon cadeau par message !\n\n` +
+        `À très vite,\nL'équipe Kitoko Ladies ✨`;
+
+      // Enregistrement de la validation dans l'onglet KPI Google Sheets
+      sendKpiToGoogleSheets({
+        evenement: "VALIDATION_FORMULAIRE",
+        caseNumero: item.day,
+        dateCase: item.dateLabel,
+        cadeau: `${item.title} (${item.sub})`,
+        resultat: "GAGNÉ + FORMULAIRE VALIDÉ",
+        email: email,
+        nomPrenom: fullName,
+        telephone: phone,
+        instagram: instagram,
+        tiktok: tiktok,
+        ip: clientIpAddress || "Non détectée",
+        referencePass: reference,
+        modeTest: demoMode ? "Oui (Test)" : "Non (Réel)"
+      });
+
       // Tentative d'envoi AJAX vers kitoko.ladies@gmail.com
       try {
         const res = await fetch("https://formsubmit.co/ajax/" + DESTINATION_EMAIL, {
@@ -1626,13 +1653,16 @@
             _subject: `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`,
             _template: "table",
             _captcha: "false",
+            _replyto: email,
+            _autoresponse: autoResponseMessage,
+            email: email,
+            Email_Participante: email,
             Reference_Pass: reference,
             Case_et_Cadeau: prizeLabel,
             Horodatage_Exact: horodatage,
             Adresse_IP: clientIpAddress || "Non détectée",
             Nom_et_Prenom: fullName,
             Telephone_WhatsApp: phone,
-            Email: email,
             Pseudo_Instagram: instagram,
             Pseudo_TikTok: tiktok,
             Conditions_Validees: "Oui (Abonnée IG & TikTok + 3 amies taguées + Repost story)"
@@ -1645,7 +1675,7 @@
           btnText.textContent = "VALIDER MON GAIN";
           selectDay(selectedDay);
           renderCalendarGrid();
-          showToast("Ton gain a bien été envoyé à Kitoko Ladies !");
+          showToast("Ton gain a bien été envoyé et un e-mail de confirmation t'a été adressé !");
           return;
         }
         throw new Error("AJAX non activé");
@@ -1654,6 +1684,8 @@
         document.getElementById("instagram").value = instagram;
         document.getElementById("tiktok").value = tiktok;
         document.getElementById("fs-subject").value = `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`;
+        document.getElementById("fs-replyto").value = email;
+        document.getElementById("fs-autoresponse").value = autoResponseMessage;
         document.getElementById("fs-ref").value = reference;
         document.getElementById("fs-prize").value = prizeLabel;
         document.getElementById("fs-time").value = horodatage;
@@ -1662,13 +1694,70 @@
         this.submit();
       }
     });
+    function handleSpinOutcome(hasWon) {
+      const normEmail = normalizeEmail(activePlayerEmail);
+      const item = ADVENT_DAYS.find((d) => d.day === selectedDay) || ADVENT_DAYS[0];
+      const outcomeData = {
+        day: selectedDay,
+        status: hasWon ? "won" : "lost",
+        email: activePlayerEmail,
+        ip: clientIpAddress || "Non détectée",
+        spunAt: new Date().toISOString()
+      };
 
-    function renderWinnerPass(pass) {
-      document.getElementById("pass-ref-display").textContent = pass.reference;
-      document.getElementById("pass-name-display").textContent = pass.fullName;
-      document.getElementById("pass-prize-display").textContent = pass.prizeLabel;
-      document.getElementById("pass-socials-display").textContent = `${pass.instagram} / ${pass.tiktok}`;
-      document.getElementById("pass-time-display").textContent = pass.horodatage;
+      registerPlayLock(selectedDay, normEmail, clientIpAddress, outcomeData);
+
+      // Envoi automatique des KPI (GAGNÉ ou PERDU) vers Google Sheets à chaque tour de roue
+      sendKpiToGoogleSheets({
+        evenement: "TOUR_DE_ROUE",
+        caseNumero: item.day,
+        dateCase: item.dateLabel,
+        cadeau: `${item.title} (${item.sub})`,
+        resultat: hasWon ? "GAGNÉ" : "PERDU",
+        email: activePlayerEmail,
+        ip: clientIpAddress || "Non détectée",
+        modeTest: demoMode ? "Oui (Test)" : "Non (Réel)"
+      });
+
+      selectDay(selectedDay);
+      renderCalendarGrid();
+
+      if (hasWon) {
+        playWinSparkleSound();
+        showToast("Bravo ! Tu es tombée sur le cadeau du jour !");
+      } else {
+        showToast("Perdu aujourd'hui — retente ta chance demain !");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // ENVOI SILENCIEUX DES KPI VERS GOOGLE SHEETS (OPTION A)
+    // ---------------------------------------------------------
+    function sendKpiToGoogleSheets(kpiPayload) {
+      if (!GOOGLE_SHEETS_KPI_URL || GOOGLE_SHEETS_KPI_URL.includes("COLLE_TON_URL")) {
+        return;
+      }
+      const now = new Date();
+      const bodyData = JSON.stringify({
+        horodatage: now.toLocaleString("fr-FR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }),
+        ...kpiPayload
+      });
+
+      try {
+        fetch(GOOGLE_SHEETS_KPI_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: bodyData
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     window.copyWinnerPass = function () {
