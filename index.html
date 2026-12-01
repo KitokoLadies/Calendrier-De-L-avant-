@@ -356,7 +356,7 @@
                 Tu as débloqué le cadeau du jour !
               </h3>
               <p class="text-xs sm:text-sm text-creamLight/85 mt-1.5 leading-relaxed">
-                Remplis immédiatement ce formulaire et valide les <strong>4 conditions obligatoires</strong> pour enregistrer ton horodatage gagnant auprès de <strong>Kitoko Ladies</strong>.
+                Remplis immédiatement ce formulaire et valide les <strong>4 conditions obligatoires</strong> pour enregistrer ton horodatage gagnant auprès de <strong>Kitoko Ladies</strong>. <strong class="text-gold">Tu recevras également un e-mail automatique</strong> dès la validation de ta demande (pense à vérifier tes spams ou promotions).
               </p>
             </div>
 
@@ -533,6 +533,10 @@
                 </svg>
                 <span id="claim-btn-text">VALIDER MON GAIN</span>
               </button>
+
+              <p class="text-[11px] text-ink/65 text-center leading-relaxed">
+                &#9993; Un e-mail de confirmation te sera envoyé à l'adresse saisie après validation (vérifie tes spams si besoin).
+              </p>
             </form>
           </div>
 
@@ -572,7 +576,7 @@
             </div>
 
             <p class="text-xs text-ink/80 leading-relaxed">
-              Ta demande a été transmise à <strong>Kitoko Ladies</strong>. Si tu es la première gagnante conforme de cette case du jour (après vérification des abonnements IG/TikTok, des 3 tags et du repost en story), tu recevras ton bon cadeau par message !
+              Ta demande a été transmise à <strong>Kitoko Ladies</strong> et <strong>un e-mail automatique vient de t'être envoyé</strong> (pense à consulter tes spams ou promotions si tu ne le vois pas). Si tu es la première gagnante conforme de cette case du jour (après vérification des abonnements IG/TikTok, des 3 tags et du repost en story), tu recevras ton bon cadeau par message !
             </p>
 
             <button
@@ -1609,7 +1613,7 @@
         horodatage
       };
 
-      // Sauvegarde locale & verrouillage définitif du jour
+      // Sauvegarde locale & verrouillage définitif du jour avant soumission
       registerPlayLock(selectedDay, normalizeEmail(email), clientIpAddress, {
         day: selectedDay,
         status: "claimed",
@@ -1622,7 +1626,7 @@
         `Bonjour ${fullName} !\n\n` +
         `Ta participation pour la ${prizeLabel} (Réf. ${reference}) a bien été enregistrée le ${horodatage}.\n\n` +
         `Notre équipe vérifie actuellement l'ordre d'arrivée (1ère gagnante conforme du jour) ainsi que tes 4 conditions (abonnements Instagram & TikTok, 3 amies taguées et repost en story). Si tu es la gagnante du jour, tu recevras très vite ton bon cadeau par message !\n\n` +
-        `À très vite,\nL'équipe Kitoko Ladies ✨`;
+        `À très vite,\nL'équipe Kitoko Ladies`;
 
       // Enregistrement de la validation dans l'onglet KPI Google Sheets
       sendKpiToGoogleSheets({
@@ -1641,58 +1645,19 @@
         modeTest: demoMode ? "Oui (Test)" : "Non (Réel)"
       });
 
-      // Tentative d'envoi AJAX vers kitoko.ladies@gmail.com
-      try {
-        const res = await fetch("https://formsubmit.co/ajax/" + DESTINATION_EMAIL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            _subject: `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`,
-            _template: "table",
-            _captcha: "false",
-            _replyto: email,
-            _autoresponse: autoResponseMessage,
-            email: email,
-            Email_Participante: email,
-            Reference_Pass: reference,
-            Case_et_Cadeau: prizeLabel,
-            Horodatage_Exact: horodatage,
-            Adresse_IP: clientIpAddress || "Non détectée",
-            Nom_et_Prenom: fullName,
-            Telephone_WhatsApp: phone,
-            Pseudo_Instagram: instagram,
-            Pseudo_TikTok: tiktok,
-            Conditions_Validees: "Oui (Abonnée IG & TikTok + 3 amies taguées + Repost story)"
-          })
-        });
+      // Envoi POST direct vers FormSubmit (supporte pleinement _autoresponse et l'activation du compte)
+      document.getElementById("instagram").value = instagram;
+      document.getElementById("tiktok").value = tiktok;
+      document.getElementById("fs-subject").value = `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`;
+      document.getElementById("fs-replyto").value = email;
+      document.getElementById("fs-autoresponse").value = autoResponseMessage;
+      document.getElementById("fs-ref").value = reference;
+      document.getElementById("fs-prize").value = prizeLabel;
+      document.getElementById("fs-time").value = horodatage;
+      document.getElementById("fs-ip").value = clientIpAddress || "Non détectée";
+      document.getElementById("fs-next").value = window.location.origin + window.location.pathname;
 
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === "true" || data.success === true)) {
-          spinner.classList.add("hidden");
-          btnText.textContent = "VALIDER MON GAIN";
-          selectDay(selectedDay);
-          renderCalendarGrid();
-          showToast("Ton gain a bien été envoyé et un e-mail de confirmation t'a été adressé !");
-          return;
-        }
-        throw new Error("AJAX non activé");
-      } catch (err) {
-        // Fallback automatique en POST classique (utile lors de la toute première activation FormSubmit)
-        document.getElementById("instagram").value = instagram;
-        document.getElementById("tiktok").value = tiktok;
-        document.getElementById("fs-subject").value = `Gagnante Calendrier Avent (Case ${item.day}) — ${fullName}`;
-        document.getElementById("fs-replyto").value = email;
-        document.getElementById("fs-autoresponse").value = autoResponseMessage;
-        document.getElementById("fs-ref").value = reference;
-        document.getElementById("fs-prize").value = prizeLabel;
-        document.getElementById("fs-time").value = horodatage;
-        document.getElementById("fs-ip").value = clientIpAddress || "Non détectée";
-        document.getElementById("fs-next").value = window.location.origin + window.location.pathname;
-        this.submit();
-      }
+      this.submit();
     });
     function handleSpinOutcome(hasWon) {
       const normEmail = normalizeEmail(activePlayerEmail);
